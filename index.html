@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123c35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Finanzas">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Finanzas Familiares</title>
+<style>
+:root{color-scheme:light;--bg:#f3f6f4;--card:#fff;--ink:#172522;--muted:#71807b;--green:#176b52;--red:#b54747;--line:#e3eae6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:760px;margin:auto;padding:16px 14px calc(35px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;margin:8px 0 16px}h1{font-size:23px;margin:0}h2{font-size:18px;margin:0 0 13px}.muted,.sub{color:var(--muted);font-size:13px}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;position:sticky;top:0;background:var(--bg);padding:7px 0;z-index:5}
+.nav button{margin:0;padding:11px 4px;background:#e6eeea;color:#40534b;font-size:12px}.nav button.active{background:var(--green);color:white}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin:11px 0;box-shadow:0 2px 8px #18352b08}
+.balance{background:#123c35;color:white;border:0}.balance .sub{color:#c6d9d2}.balance strong{display:block;font-size:31px;margin:7px 0 14px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:#ffffff16;border-radius:12px;padding:11px}.stat span{font-size:12px;color:#c6d9d2;display:block}.stat b{font-size:17px;display:block;margin-top:5px}
+.row{display:flex;gap:9px}.row>*{flex:1;min-width:0}label{display:block;font-size:13px;font-weight:650;margin:11px 0 5px}
+input,select,button{font:inherit;border-radius:10px;padding:11px;border:1px solid var(--line);width:100%;background:#fff;color:var(--ink)}button{border:0;background:var(--green);color:white;font-weight:650;margin-top:12px;cursor:pointer}button.secondary{background:#edf3f0;color:var(--green);border:1px solid var(--line)}button.small{width:auto;margin:0;padding:7px 9px;font-size:12px}
+.tabs{display:flex;gap:7px;margin:9px 0}.tabs button{margin:0;background:#e8eeeb;color:#45534e;padding:9px}.tabs button.active{background:var(--green);color:white}
+.item{display:flex;align-items:center;gap:9px;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.dot{width:35px;height:35px;flex:0 0 35px;border-radius:10px;background:#edf3f0;display:grid;place-items:center}
+.detail{flex:1;min-width:0}.detail b{display:block;font-size:14px;overflow-wrap:anywhere}.detail small{color:var(--muted);font-size:12px}.amount{font-weight:700;white-space:nowrap;font-size:14px}.expense{color:var(--red)}.income{color:var(--green)}.empty{text-align:center;padding:18px;color:var(--muted);font-size:14px}
+.note{font-size:12px;line-height:1.5;color:var(--muted)}.total{display:flex;justify-content:space-between;font-weight:750;padding-top:12px;border-top:1px solid var(--line);margin-top:7px}
+.fixed-edit{width:105px;padding:8px}.danger{background:#f8eeee;color:var(--red)}.tag{font-size:11px;background:#edf3f0;color:#426156;border-radius:20px;padding:4px 7px}
+</style>
+</head>
+<body><main>
+<header><div><h1>Finanzas familiares</h1><div class="sub">Vuestro dinero, claro y organizado</div></div><div style="font-size:28px">💶</div></header>
+<nav class="nav" aria-label="Secciones">
+<button type="button" class="active" data-page="resumen">Resumen</button>
+<button type="button" data-page="movimientos">Movimientos</button>
+<button type="button" data-page="fijos">Gastos fijos</button>
+<button type="button" data-page="ajustes">Ajustes</button>
+</nav>
+<section id="page-resumen" class="page active">
+ <section class="card"><h2>Mes seleccionado</h2><input id="month" type="month"></section>
+ <section class="card balance"><div class="sub">Disponible después de gastos y pensiones</div><strong id="balance">0,00 €</strong><div class="stats"><div class="stat"><span>Ingresos</span><b id="incomeTotal">0,00 €</b></div><div class="stat"><span>Gastos + pensiones</span><b id="expenseTotal">0,00 €</b></div></div></section>
+ <section class="card"><h2>Resumen de este mes</h2><div id="summaryRows"></div></section>
+ <section class="card"><h2>Planes de pensiones</h2><div class="row"><div><label for="pension1">Tu aportación mensual (€)</label><input id="pension1" type="number" min="0" step=".01"></div><div><label for="pension2">Aportación de Maripaz (€)</label><input id="pension2" type="number" min="0" step=".01"></div></div><button class="secondary" id="savePensions" type="button">Guardar aportaciones</button><p class="note">Se contabilizan como ahorro para jubilación, no como gasto de consumo.</p></section>
+ <section class="card"><h2>Desglose de gastos fijos</h2><div id="summaryFixed"></div><div class="total"><span>Total gastos fijos</span><span id="fixedTotalSummary">0,00 €</span></div></section>
+</section>
+<section id="page-movimientos" class="page">
+ <section class="card"><h2>Añadir movimiento</h2><div class="tabs"><button type="button" id="expenseTab" class="active">Gasto</button><button type="button" id="incomeTab">Ingreso</button></div>
+ <form id="movementForm"><label for="concept">Concepto</label><input id="concept" maxlength="70" placeholder="Ej. Compra supermercado" required><div class="row"><div><label for="amount">Importe (€)</label><input id="amount" type="number" min=".01" step=".01" inputmode="decimal" placeholder="0,00" required></div><div><label for="category">Categoría</label><select id="category"><option>Alimentación</option><option>Combustible</option><option>Transporte</option><option>Familia</option><option>Hogar</option><option>Ocio</option><option>Restaurantes</option><option>Salud</option><option>Compras</option><option>Pagas extras</option><option>Otros</option></select></div></div><label for="date">Fecha</label><input id="date" type="date" required><button type="submit">Guardar movimiento</button></form></section>
+ <section class="card"><h2>Movimientos del mes</h2><div class="tabs"><button type="button" class="active" data-filter="Todos">Todos</button><button type="button" data-filter="Gasto">Gastos</button><button type="button" data-filter="Ingreso">Ingresos</button></div><div id="list"></div></section>
+</section>
+<section id="page-fijos" class="page">
+ <section class="card"><h2>Gastos fijos mensuales</h2><p class="note">Se incluyen automáticamente en todos los meses. Puedes editar el importe o eliminar un recibo.</p><div id="fixedList"></div><div class="total"><span>Total mensual</span><span id="fixedTotal">0,00 €</span></div></section>
+ <section class="card"><h2>Añadir gasto fijo</h2><label for="fixedName">Concepto</label><input id="fixedName" placeholder="Ej. Internet"><label for="fixedAmount">Importe mensual (€)</label><input id="fixedAmount" type="number" min="0" step=".01" placeholder="0,00"><button type="button" id="addFixed">Añadir gasto fijo</button></section>
+</section>
+<section id="page-ajustes" class="page">
+ <section class="card"><h2>Ingresos habituales</h2><div class="row"><div><label for="salary1">Tu sueldo (€)</label><input id="salary1" type="number" min="0" step=".01"></div><div><label for="salary2">Sueldo de Maripaz (€)</label><input id="salary2" type="number" min="0" step=".01"></div></div><button class="secondary" id="saveSalaries" type="button">Guardar sueldos</button><p class="note">Los sueldos habituales se aplican al mes seleccionado. Las pagas extras se añaden como ingresos puntuales en Movimientos.</p></section>
+ <section class="card"><h2>Copia de seguridad</h2><p class="note">Exporta una copia para conservar tus datos o restaurarla en otro navegador. Esta versión guarda la información en este dispositivo y navegador.</p><button class="secondary" id="export" type="button">Exportar copia de seguridad</button><label for="importFile">Restaurar copia</label><input id="importFile" type="file" accept=".json,application/json"></section>
+ <section class="card"><h2>Instalar en iPhone</h2><p class="note">Cuando esta web esté publicada con HTTPS, ábrela en Safari, pulsa Compartir y elige «Añadir a pantalla de inicio».</p></section>
+</section>
+<p class="note">Los datos se guardan en este dispositivo mediante almacenamiento local. No se conectan cuentas bancarias ni se envían datos a terceros. Para sincronizar varios móviles habrá que configurar almacenamiento en la nube.</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), euro=n=>Number(n||0).toLocaleString('es-ES',{style:'currency',currency:'EUR'}), pad=n=>String(n).padStart(2,'0');
+const now=new Date(), ym=`${now.getFullYear()}-${pad(now.getMonth()+1)}`, today=`${ym}-${pad(now.getDate())}`;
+const defaults=[['Hipoteca',750],['Coche',270],['Camper',300],['Apple',18.60],['O2',75],['HP',5.50],['Seguro móvil',15],['Colegio',50],['Luz',50],['Agua',40]];
+function load(k,f){try{const v=JSON.parse(localStorage.getItem(k));return v===null?f:v}catch{return f}}
+let fixed=load('ff_fixed',defaults.map((x,i)=>({id:'f'+i,name:x[0],amount:x[1]})));
+let movements=load('ff_movements',[]), salaries=load('ff_salaries',{one:2100,two:1800}), pensions=load('ff_pensions',{one:100,two:100});
+let type='Gasto',filter='Todos';
+$('month').value=ym;$('date').value=today;$('salary1').value=salaries.one;$('salary2').value=salaries.two;$('pension1').value=pensions.one;$('pension2').value=pensions.two;
+function persist(){localStorage.setItem('ff_fixed',JSON.stringify(fixed));localStorage.setItem('ff_movements',JSON.stringify(movements));localStorage.setItem('ff_salaries',JSON.stringify(salaries));localStorage.setItem('ff_pensions',JSON.stringify(pensions));render()}
+function makeRow(container,title,subtitle,amount,opts={}){const row=document.createElement('div');row.className='item';const dot=document.createElement('div');dot.className='dot';dot.textContent=opts.icon||'•';const detail=document.createElement('div');detail.className='detail';const b=document.createElement('b');b.textContent=title;detail.append(b);if(subtitle){const s=document.createElement('small');s.textContent=subtitle;detail.append(s)}row.append(dot,detail);const val=document.createElement('div');val.className='amount '+(opts.positive?'income':'expense');val.textContent=(opts.positive?'+':'−')+euro(amount);row.append(val);if(opts.edit){const inp=document.createElement('input');inp.className='fixed-edit';inp.type='number';inp.min='0';inp.step='.01';inp.value=amount;inp.setAttribute('aria-label','Importe mensual '+title);inp.addEventListener('change',()=>{let n=Number(inp.value);if(Number.isFinite(n)&&n>=0)opts.edit(Math.round(n*100)/100);else inp.value=amount});row.append(inp)}if(opts.remove){const btn=document.createElement('button');btn.type='button';btn.className='small danger';btn.textContent='Quitar';btn.addEventListener('click',opts.remove);row.append(btn)}container.append(row)}
+function setType(t){type=t;$('expenseTab').classList.toggle('active',t==='Gasto');$('incomeTab').classList.toggle('active',t==='Ingreso')}
+$('expenseTab').addEventListener('click',()=>setType('Gasto'));$('incomeTab').addEventListener('click',()=>setType('Ingreso'));
+document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b===btn));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+btn.dataset.page));}));
+document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>{filter=btn.dataset.filter;document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b===btn));render()}));
+$('month').addEventListener('change',render);
+$('saveSalaries').addEventListener('click',()=>{salaries={one:Math.max(0,Number($('salary1').value)||0),two:Math.max(0,Number($('salary2').value)||0)};persist();alert('Sueldos guardados')});
+$('savePensions').addEventListener('click',()=>{pensions={one:Math.max(0,Number($('pension1').value)||0),two:Math.max(0,Number($('pension2').value)||0)};persist();alert('Aportaciones guardadas')});
+$('addFixed').addEventListener('click',()=>{const name=$('fixedName').value.trim(),amount=Number($('fixedAmount').value);if(!name||!Number.isFinite(amount)||amount<0){alert('Introduce concepto e importe válido.');return}fixed.push({id:'f'+Date.now(),name,amount});$('fixedName').value='';$('fixedAmount').value='';persist()});
+$('movementForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('amount').value),concept=$('concept').value.trim();if(!concept||!Number.isFinite(amount)||amount<=0)return;movements.unshift({id:'m'+Date.now()+Math.random(),concept,amount,category:$('category').value,date:$('date').value,type});persist();$('movementForm').reset();$('date').value=today;setType('Gasto')});
+function render(){const month=$('month').value||ym, mm=movements.filter(m=>String(m.date||'').startsWith(month)), ftotal=fixed.reduce((s,f)=>s+Number(f.amount||0),0), vexp=mm.filter(m=>m.type==='Gasto').reduce((s,m)=>s+Number(m.amount),0), vinc=mm.filter(m=>m.type==='Ingreso').reduce((s,m)=>s+Number(m.amount),0), inc=Number(salaries.one||0)+Number(salaries.two||0)+vinc, ptotal=Number(pensions.one||0)+Number(pensions.two||0), totalOut=ftotal+vexp+ptotal;
+$('balance').textContent=euro(inc-totalOut);$('incomeTotal').textContent=euro(inc);$('expenseTotal').textContent=euro(totalOut);$('fixedTotal').textContent=euro(ftotal);$('fixedTotalSummary').textContent=euro(ftotal);
+const sr=$('summaryRows');sr.replaceChildren();[['Sueldos y otros ingresos',inc],['Gastos fijos',ftotal],['Gastos variables',vexp],['Plan de pensiones',ptotal]].forEach(([n,v])=>{const r=document.createElement('div');r.className='item';const d=document.createElement('div');d.className='detail';const b=document.createElement('b');b.textContent=n;d.append(b);const a=document.createElement('div');a.className='amount';a.textContent=euro(v);r.append(d,a);sr.append(r)});
+const fl=$('fixedList'),sf=$('summaryFixed');fl.replaceChildren();sf.replaceChildren();fixed.forEach(f=>{makeRow(fl,f.name,'Se repite cada mes',f.amount,{icon:'↻',edit:v=>{f.amount=v;persist()},remove:()=>{if(confirm('¿Eliminar '+f.name+' de los gastos fijos?')){fixed=fixed.filter(x=>x.id!==f.id);persist()}}});makeRow(sf,f.name,'',f.amount,{icon:'↻'})});if(!fixed.length){fl.innerHTML='<div class="empty">No hay gastos fijos.</div>';sf.innerHTML='<div class="empty">No hay gastos fijos.</div>'}
+const list=$('list');list.replaceChildren();const entries=mm.filter(m=>filter==='Todos'||m.type===filter);if(!entries.length)list.innerHTML='<div class="empty">No hay movimientos puntuales este mes.</div>';entries.forEach(m=>makeRow(list,m.concept,m.category+' · '+m.date,m.amount,{icon:m.type==='Gasto'?'↗':'↙',positive:m.type==='Ingreso',remove:()=>{if(confirm('¿Eliminar este movimiento?')){movements=movements.filter(x=>x.id!==m.id);persist()}}}))}
+$('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({fixed,movements,salaries,pensions},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='finanzas-familiares-copia.json';a.click();URL.revokeObjectURL(a.href)});
+$('importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const d=JSON.parse(await file.text());if(!Array.isArray(d.fixed)||!Array.isArray(d.movements)||!d.salaries||!d.pensions)throw Error();fixed=d.fixed;movements=d.movements;salaries=d.salaries;pensions=d.pensions;$('salary1').value=salaries.one;$('salary2').value=salaries.two;$('pension1').value=pensions.one;$('pension2').value=pensions.two;persist();alert('Copia restaurada')}catch{alert('No se ha podido leer esta copia.')}});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script></body></html>

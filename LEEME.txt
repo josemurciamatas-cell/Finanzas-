@@ -1,0 +1,17 @@
+FINANZAS FAMILIARES — PAQUETE WEB INSTALABLE
+
+Contenido:
+- index.html: aplicación.
+- manifest.webmanifest: configuración de instalación.
+- sw.js: caché básica para uso sin conexión.
+
+Datos iniciales:
+Gastos fijos mensuales: Hipoteca 750 €, Coche 270 €, Camper 300 €, Apple 18,60 €, O2 75 €, HP 5,50 €, Seguro móvil 15 €, Colegio 50 €, Luz 50 €, Agua 40 €.
+Ingresos habituales: 2.100 € y 1.800 €.
+Planes de pensiones: 100 € cada uno.
+
+IMPORTANTE:
+Esta versión guarda los datos localmente en el navegador (localStorage). No sincroniza entre dispositivos y no sustituye una copia de seguridad. Exporta una copia desde Ajustes periódicamente.
+
+PUBLICACIÓN:
+Para instalarla como PWA debe publicarse en un alojamiento HTTPS. Sube el contenido de esta carpeta a un hosting estático que permita HTTPS. Después abre la URL en Safari (iPhone) > Compartir > Añadir a pantalla de inicio.
